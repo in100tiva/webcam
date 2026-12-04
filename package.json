@@ -131,6 +131,7 @@
     "deb": {
       "depends": [
         "v4l2loopback-dkms",
+        "pulseaudio-utils",
         "pkexec | policykit-1",
         "libgtk-3-0",
         "libnotify4",

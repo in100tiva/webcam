@@ -9,6 +9,8 @@ const os = require('os');
 const QRCode = require('qrcode');
 const selfsigned = require('selfsigned');
 const VirtualCamera = require('./virtualcam');
+const virtualMic = require('./virtualmic');
+const MIC_TAG = 0x01; // 1º byte do pacote de áudio do celular (o JPEG começa com 0xFF)
 
 let mainWindow;
 let cleanWindow; // Clean output window for OBS capture
@@ -207,6 +209,11 @@ function handleWsConnection(ws, req) {
   }
 
   ws.on('message', (data) => {
+    if (Buffer.isBuffer(data) && data[0] === MIC_TAG) {
+      // até 4096 bytes de PCM = escrita atômica no FIFO (PIPE_BUF)
+      if (data.length > 1 && data.length <= 4097 && (data.length - 1) % 2 === 0) virtualMic.write(data.subarray(1));
+      return;
+    }
     // Forward video frame to renderer process
     if (mainWindow && !mainWindow.isDestroyed()) {
       // Check if it's binary data (video frame) or text (control message)
@@ -520,6 +527,7 @@ if (!gotSingleInstanceLock) {
   app.whenReady().then(() => {
     createExpressServer();
     createWebSocketServer();
+    virtualMic.start();
     createWindow();
 
     app.on('activate', () => {
@@ -550,4 +558,5 @@ app.on('before-quit', () => {
   if (wssServer) {
     wssServer.close();
   }
+  virtualMic.stop();
 });

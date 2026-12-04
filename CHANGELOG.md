@@ -16,6 +16,9 @@ versões publicadas ficam em
 - `.github/CODEOWNERS` para revisão dos arquivos do projeto.
 - Atualizações automáticas do Dependabot reagrupadas e limitadas por rodada
   (`.github/dependabot.yml`).
+- Microfone do celular no PC (Linux): o áudio do celular vira a fonte
+  `Phone-Webcam-Mic` via PipeWire/PulseAudio (`src/virtualmic.js`), para usar
+  no WhatsApp Web e em outros apps. Requer `pulseaudio-utils` (incluído no `.deb`).
 
 ### Alterado
 
