@@ -80,6 +80,7 @@
       "src/preload.js",
       "src/renderer/clean.html",
       "src/virtualcam/**/*",
+      "src/virtualmic.js",
       "src/mobile/**/*",
       "dist-react/**/*",
       "node_modules/**/*",
