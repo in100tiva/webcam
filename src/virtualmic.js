@@ -7,12 +7,12 @@
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 const SOURCE_NAME = 'phone_webcam_mic';
 const RATE = 48000;
-const FIFO = path.join(process.env.XDG_RUNTIME_DIR || os.tmpdir(), 'phone-webcam-mic');
+// Só no diretório privado da sessão (0700): em /tmp, outro usuário poderia trocar o FIFO por um link.
+const FIFO = process.env.XDG_RUNTIME_DIR ? path.join(process.env.XDG_RUNTIME_DIR, 'phone-webcam-mic') : null;
 
 let fd = null;
 let moduleId = null;
@@ -41,6 +41,10 @@ function start() {
   if (process.platform !== 'linux') {
     console.warn('[mic] microfone do celular: só Linux nesta versão');
     return { success: false, message: 'Microfone do celular: só Linux nesta versão' };
+  }
+  if (!FIFO) {
+    console.error('[mic] XDG_RUNTIME_DIR ausente: sem lugar seguro para o FIFO do microfone');
+    return { success: false, message: 'XDG_RUNTIME_DIR ausente' };
   }
   try {
     // Remove o módulo de uma execução que caiu sem descarregar; senão a fonte duplica.
