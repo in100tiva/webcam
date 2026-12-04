@@ -57,6 +57,7 @@ gerar `.apk`/`.AppImage` e as portas de rede) está em
 - 📐 Ajuste de proporção (16:9, 4:3, 1:1, 9:16)
 - ⛶ Tela cheia
 - 🎥 **Webcam Virtual** - Use em Zoom, Meet, Teams, etc.
+- 🎙️ **Microfone do celular** (Linux) - O microfone do celular aparece como `Phone-Webcam-Mic`
 
 ## Webcam Virtual (Google Meet, Zoom, Teams)
 
@@ -180,6 +181,7 @@ webcam/
 ├── src/
 │   ├── main.js          # Processo principal do Electron
 │   ├── preload.js       # Bridge IPC segura
+│   ├── virtualmic.js    # Microfone virtual (Phone-Webcam-Mic, Linux)
 │   ├── virtualcam/      # Módulo de webcam virtual
 │   │   └── index.js
 │   ├── renderer/        # Interface do PC
@@ -279,6 +281,13 @@ Android nativo usa `ws://` puro (8445).
 1. Use a opção "Automático" na proporção
 2. Ou selecione 9:16 se estiver com o celular na vertical
 
+### O WhatsApp Web diz "Câmera ou microfone não encontrado"
+
+1. Confirme no app do celular que o microfone foi liberado e que apareceu o aviso "Microfone ligado"
+2. No Chrome, clique no cadeado da barra de endereço e permita o microfone para o WhatsApp Web
+3. No WhatsApp, escolha o microfone "Phone-Webcam-Mic" nas configurações de chamada
+4. Só no Linux: confira com `pactl list short sources` se `phone_webcam_mic` aparece (o pacote `pulseaudio-utils` precisa estar instalado)
+
 ## Tecnologias
 
 - **Electron** - Framework desktop
@@ -297,6 +306,9 @@ Android nativo usa `ws://` puro (8445).
   avisar sobre a origem.
 - **Windows/macOS** dependem do OBS Virtual Camera instalado à parte; o `.deb`
   no Linux já configura tudo.
+- **Microfone do celular só no Linux** (PipeWire/PulseAudio). Windows e macOS
+  ainda não têm microfone virtual. Sem correção de deriva de relógio: em
+  chamadas longas o áudio pode ficar alguns décimos de segundo atrasado.
 
 ## Contribuindo
 

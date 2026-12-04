@@ -347,6 +347,13 @@
     let currentQuality = 'medium';
     // Backpressure: não enfileirar mais que ~2 frames no socket (evita lag acumulado).
     const MAX_BUFFERED_BYTES = 262144; // 256 KB
+    // Microfone do celular → PC: pacotes de 20 ms (960 amostras) em PCM 16 bits mono 48 kHz,
+    // com 1 byte 0x01 na frente para o PC separar do JPEG (que começa com 0xFF).
+    const MIC_TAG = 1;
+    const MIC_RATE = 48000;
+    const MIC_SAMPLES = 960;
+    let micStream = null;
+    let micCtx = null;
     let lastFrameTime = 0;
 
     // Get WebSocket URL from server
@@ -518,6 +525,7 @@
 
         hideOverlay();
         startStreaming();
+        startMic();
 
       } catch (error) {
         console.error('Camera error:', error);
@@ -529,6 +537,52 @@
         } else {
           showOverlay('error', '❌', 'Erro ao acessar câmera', error.message);
         }
+      }
+    }
+
+    // Captura o microfone do celular e manda os pacotes de 20 ms ao PC.
+    // Erro aqui não pode derrubar o vídeo: a câmera segue mesmo sem microfone.
+    async function startMic() {
+      if (micStream) return;
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false
+        });
+        micCtx = new AudioContext({ sampleRate: MIC_RATE });
+        const code = `registerProcessor('pcm-20ms', class extends AudioWorkletProcessor {
+          constructor() { super(); this.buf = new Float32Array(${MIC_SAMPLES}); this.n = 0; }
+          process(inputs) {
+            const ch = inputs[0][0];
+            if (ch) for (let i = 0; i < ch.length; i++) {
+              this.buf[this.n++] = ch[i];
+              if (this.n === ${MIC_SAMPLES}) { this.port.postMessage(this.buf, [this.buf.buffer]); this.buf = new Float32Array(${MIC_SAMPLES}); this.n = 0; }
+            }
+            return true;
+          }
+        });`;
+        const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+        await micCtx.audioWorklet.addModule(url);
+        URL.revokeObjectURL(url);
+        const node = new AudioWorkletNode(micCtx, 'pcm-20ms');
+        node.port.onmessage = ({ data }) => {
+          if (!isStreaming || !ws || ws.readyState !== WebSocket.OPEN || ws.bufferedAmount > MAX_BUFFERED_BYTES) return;
+          const pkt = new DataView(new ArrayBuffer(1 + data.length * 2));
+          pkt.setUint8(0, MIC_TAG);
+          for (let i = 0; i < data.length; i++) pkt.setInt16(1 + i * 2, Math.max(-1, Math.min(1, data[i])) * 0x7fff, true);
+          ws.send(pkt.buffer);
+        };
+        micCtx.createMediaStreamSource(micStream).connect(node);
+        node.connect(micCtx.destination); // a saída do worklet é silêncio; ligar ao destino mantém o grafo rodando
+        if (micCtx.state !== 'running') await micCtx.resume();
+        showToast('Microfone ligado');
+      } catch (error) {
+        console.error('Mic error:', error);
+        if (micStream) micStream.getTracks().forEach((t) => t.stop());
+        micStream = null;
+        micCtx?.close();
+        micCtx = null;
+        showToast(`Microfone indisponível: ${error.name || error.message}`);
       }
     }
 
