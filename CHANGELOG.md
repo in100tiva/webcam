@@ -9,6 +9,14 @@ versões publicadas ficam em
 
 ## [Não publicado]
 
+## [2.1.1] - 2026-12-07
+
+### Corrigido
+
+- O APK do Android volta a ser publicado na release: o `@capacitor/cli` voltou
+  para a 6, a mesma versão do `@capacitor/core` e do `@capacitor/android`. A 9
+  exigia Node 24 e fazia o build do APK parar no `npx cap sync`.
+
 ## [2.1.0] - 2026-12-07
 
 ### Adicionado
@@ -120,7 +128,8 @@ versões publicadas ficam em
 
 ## Links
 
-[Não publicado]: https://github.com/in100tiva/webcam/compare/v2.1.0...HEAD
+[Não publicado]: https://github.com/in100tiva/webcam/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/in100tiva/webcam/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/in100tiva/webcam/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/in100tiva/webcam/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/in100tiva/webcam/releases/tag/v2.0.0
