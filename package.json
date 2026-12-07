@@ -1,6 +1,6 @@
 {
   "name": "phone-webcam",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Use your phone camera as a webcam on your PC via WiFi",
   "main": "src/main.js",
   "scripts": {
