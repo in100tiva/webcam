@@ -19,6 +19,9 @@ versões publicadas ficam em
 - Microfone do celular no PC (Linux): o áudio do celular vira a fonte
   `Phone-Webcam-Mic` via PipeWire/PulseAudio (`src/virtualmic.js`), para usar
   no WhatsApp Web e em outros apps. Requer `pulseaudio-utils` (incluído no `.deb`).
+- App Android com transmissão em serviço de primeiro plano (`CameraStreamService`):
+  câmera e microfone seguem ativos com o app em outro plano ou com a tela
+  bloqueada, enquanto a conexão com o PC estiver aberta.
 
 ### Alterado
 
@@ -36,6 +39,8 @@ versões publicadas ficam em
   (v2.4.0) falhava ao puxar a imagem `gcr.io` no runner do GitHub Actions. O
   workflow (`.github/workflows/scorecard.yml`) volta a publicar o SARIF no code
   scanning e os resultados no OpenSSF.
+- Mensagem de controle em JSON do celular para o PC não é mais tratada como
+  quadro de vídeo: o servidor separa texto de binário pelo `isBinary` do WebSocket.
 
 ## [2.0.1] - 2026-11-23
 
