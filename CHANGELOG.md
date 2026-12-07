@@ -9,6 +9,8 @@ versões publicadas ficam em
 
 ## [Não publicado]
 
+## [2.1.0] - 2026-12-07
+
 ### Adicionado
 
 - Workflow de CI (`.github/workflows/ci.yml`) para validar o projeto a cada push
@@ -118,6 +120,7 @@ versões publicadas ficam em
 
 ## Links
 
-[Não publicado]: https://github.com/in100tiva/webcam/compare/v2.0.1...HEAD
+[Não publicado]: https://github.com/in100tiva/webcam/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/in100tiva/webcam/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/in100tiva/webcam/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/in100tiva/webcam/releases/tag/v2.0.0
