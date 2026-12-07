@@ -135,6 +135,17 @@
       }
     });
 
+    // O "Parar" da notificação desliga o serviço com o app fechado: ao voltar, a tela confere o estado real.
+    document.addEventListener('visibilitychange', async () => {
+      if (document.hidden || btnParar.hidden) return;
+      try {
+        const st = await plugin.status();
+        if (!st.transmitindo) mostrarParado('Transmissão parada');
+      } catch (e) {
+        mostrarErro(e);
+      }
+    });
+
     async function init() {
       if (!window.PW_NATIVE_MODE || !plugin) {
         estado.textContent = 'Abra este app no celular Android.';
