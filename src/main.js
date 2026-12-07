@@ -208,8 +208,9 @@ function handleWsConnection(ws, req) {
     });
   }
 
-  ws.on('message', (data) => {
-    if (Buffer.isBuffer(data) && data[0] === MIC_TAG) {
+  // ws 8 entrega texto como Buffer: só isBinary separa JSON de JPEG/áudio.
+  ws.on('message', (data, isBinary) => {
+    if (isBinary && data[0] === MIC_TAG) {
       // até 4096 bytes de PCM = escrita atômica no FIFO (PIPE_BUF)
       if (data.length > 1 && data.length <= 4097 && (data.length - 1) % 2 === 0) virtualMic.write(data.subarray(1));
       return;
@@ -217,7 +218,7 @@ function handleWsConnection(ws, req) {
     // Forward video frame to renderer process
     if (mainWindow && !mainWindow.isDestroyed()) {
       // Check if it's binary data (video frame) or text (control message)
-      if (Buffer.isBuffer(data)) {
+      if (isBinary) {
         // Feed the virtual camera directly with the raw JPEG buffer — no
         // base64 encode and no renderer round-trip. Keeps the hot path light
         // and low-latency (avoids main->renderer->main per frame).
