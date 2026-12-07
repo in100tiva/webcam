@@ -67,7 +67,7 @@
     "selfsigned": "^2.4.1",
     "tailwind-merge": "^2.6.2",
     "tailwindcss-animate": "^1.0.7",
-    "ws": "^8.23.0"
+    "ws": "^8.23.1"
   },
   "build": {
     "appId": "com.phonewebcam.app",
