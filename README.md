@@ -155,6 +155,14 @@ O instalador será criado na pasta `dist/`.
 4. Permita o acesso à câmera quando solicitado
 5. O streaming começará automaticamente
 
+### No app Android (segundo plano)
+
+1. Instale o [`PhoneWebcam-android.apk`](https://github.com/in100tiva/webcam/releases/latest/download/PhoneWebcam-android.apk) e abra o app
+2. Leia o QR Code do PC ou digite o IP dele
+3. Permita câmera, microfone e notificações
+4. Pronto: pode trocar de app ou bloquear a tela. A câmera liga sempre que o app do PC estiver aberto e desliga quando ele fecha
+5. Para parar, use o botão **Parar** da notificação "Phone Webcam". Depois de reiniciar o celular, abra o app uma vez
+
 ## Controles
 
 ### Atalhos de Teclado
