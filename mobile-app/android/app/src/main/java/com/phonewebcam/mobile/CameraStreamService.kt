@@ -285,7 +285,15 @@ class CameraStreamService : LifecycleService() {
             .setTargetRotation(rotacao)
             .build()
         nova.setAnalyzer(analisador) { imagem -> analisar(imagem) }
-        camera = p.bindToLifecycle(this, lente, nova)
+        // Troca de câmera ou de qualidade pedida pelo PC também passa aqui: falha avisa em vez de derrubar o serviço.
+        camera = try {
+            p.bindToLifecycle(this, lente, nova)
+        } catch (e: Exception) {
+            Log.e(TAG, "Câmera indisponível", e)
+            atualizarNotificacao("Câmera indisponível neste celular")
+            analise = null
+            return
+        }
         analise = nova
     }
 
@@ -373,16 +381,15 @@ class CameraStreamService : LifecycleService() {
 
     private fun desligarMicrofone() {
         micAtivo = false
+        // stop() antes do join destrava um read() parado, e o release() nunca roda com leitura em andamento.
+        try {
+            gravador?.stop()
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "stop do microfone falhou", e)
+        }
         threadMic?.let { it.join(1000) }
         threadMic = null
-        gravador?.let {
-            try {
-                it.stop()
-            } catch (e: IllegalStateException) {
-                Log.w(TAG, "stop do microfone falhou", e)
-            }
-            it.release()
-        }
+        gravador?.release()
         gravador = null
     }
 
